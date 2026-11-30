@@ -68,6 +68,26 @@
       "sources": [],
       "notes": "",
       "status": "todo"
+    },
+    {
+      "id": "plan-it-in-the-chat",
+      "format": "from-sam",
+      "title": "Plan it with ChatGPT, then actually do it",
+      "angle": "AI chats are good at making a plan (a weekend away, a party, a week of dinners) and bad at the handover: the plan sits in a chat nobody else can see. The fix is getting it into the one place the household already looks, as dates, a list and a few named jobs, the same evening. Practical, not a tech piece; the connector is the closing mention, not the subject.",
+      "keyword": "use chatgpt to plan family",
+      "sources": [],
+      "notes": "Ending: Noa now connects to Claude and ChatGPT, so 'send this to Noa' does the handover. Paid plans and the free first week. Link /features/ai-assistants once.",
+      "status": "todo"
+    },
+    {
+      "id": "ai-and-the-family-calendar",
+      "format": "from-sam",
+      "title": "What I'd let an AI do with the family calendar (and what I wouldn't)",
+      "angle": "An opinionated line on trusting an assistant with shared family stuff: reading and adding are fine, removing things needs a person's yes, and it should only ever see what you can see. Useful for anyone weighing up AI tools for household admin, whatever app they use.",
+      "keyword": "ai family organiser",
+      "sources": [],
+      "notes": "True of Noa's connector: deletes always ask first, it sees only what the person sees in the app, disconnect any time from Settings on the web. Don't claim anything about how Claude or ChatGPT store data.",
+      "status": "todo"
     }
   ],
   "retiredKeywords": [

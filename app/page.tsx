@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AiAssistants } from "@/components/AiAssistants";
 import { ClosingCta } from "@/components/ClosingCta";
 import { DayWithNoa } from "@/components/DayWithNoa";
 import { DockedBar } from "@/components/DockedBar";
@@ -22,6 +23,7 @@ export default function Page() {
         <Hero />
         <Features />
         <DayWithNoa />
+        <AiAssistants />
         <TrialPanel />
         <Pricing />
         <Faq />

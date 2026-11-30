@@ -27,7 +27,8 @@ const LINKS = `
 - https://www.asknoa.app/shared-family-calendar (shared family calendar)
 - https://www.asknoa.app/features/tasks (tasks you can assign)
 - https://www.asknoa.app/family-shopping-list (shared shopping list)
-- https://www.asknoa.app/shared-list-app (shared lists)`;
+- https://www.asknoa.app/shared-list-app (shared lists)
+- https://www.asknoa.app/features/ai-assistants (using Noa from Claude or ChatGPT)`;
 
 function existingPosts() {
   return fs
@@ -64,7 +65,7 @@ ${EDITORIAL}
 Hard rules on truth, because this is published under a real person's name:
 - Never invent facts about Sam, Sam's household, children, partner, city or history, and never tell a story as something that happened to Sam. First person is for opinions and advice ("I'd start with two jobs each"), not for anecdotes. Scenes are written as recognisable moments in any house ("It's 8.40 and someone at the school gate is wearing a onesie"), not as Sam's memories.
 - Never invent statistics, studies or quotes. Only use a :::stat block when the brief's sources give the exact figure; otherwise make the point without a number.
-- Only describe Noa features listed here: one shared calendar for the household, a colour for each person, events that repeat (including every year) with reminders, shared lists (with the whole household or just some members), tasks assigned to people with reminders, and a morning briefing. Never imply any other feature.
+- Only describe Noa features listed here: one shared calendar for the household, a colour for each person, events that repeat (including every year) with reminders, shared lists (with the whole household or just some members), tasks assigned to people with reminders, a morning briefing, and connecting Noa to Claude or ChatGPT so the assistant can read the calendar, tasks and lists and add to them in plain language ("send this to Noa" after planning something in the chat; every delete asks first; paid plans and the free first week only). Never imply any other feature.
 - Leave no TODOs, placeholders, square-bracket gaps or notes to Sam. If a point can't be made truthfully without Sam's input, cut it.
 
 Markdown directives the site renders as designed blocks (use two to four, where they genuinely help):
