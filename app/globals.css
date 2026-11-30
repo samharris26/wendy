@@ -72,11 +72,14 @@ p {
   scroll-margin-top: 84px;
 }
 
-a {
+/* Default link colours. :where() keeps these at the lowest specificity, so a
+   link styled as a button (text-white on navy) keeps its own colour on hover
+   instead of turning accent-blue. */
+:where(a) {
   color: var(--color-accent);
   text-decoration: none;
 }
-a:hover {
+:where(a:hover) {
   color: var(--color-accent-hover);
 }
 
