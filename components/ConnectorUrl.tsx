@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { track } from "@vercel/analytics";
 
-export const CONNECTOR_URL = "https://noa-backend-ten.vercel.app/mcp";
+export const CONNECTOR_URL = "https://mcp.asknoa.app/mcp";
 
 /** The connector address in a box with a copy button. */
 export function ConnectorUrl() {
