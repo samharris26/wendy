@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { StoreButton } from "./StoreButton";
 import { AndroidWaitlist } from "./AndroidWaitlist";
 
@@ -38,10 +40,17 @@ export function Hero() {
       className="mx-auto grid w-full max-w-[1120px] items-center gap-12 px-6 pt-16 [grid-template-columns:repeat(auto-fit,minmax(320px,1fr))]"
     >
       <div className="flex flex-col gap-[26px]">
-        <span className="inline-flex items-center gap-[9px] self-start rounded-full bg-card px-[15px] py-[9px] text-[13px] font-semibold leading-none text-secondaryText">
-          <span className="h-2 w-2 rounded-[3px] bg-accent" />
-          Free on the App Store &middot; iPhone
-        </span>
+        <Link
+          href="/features/ai-assistants"
+          className="group inline-flex items-center gap-2.5 self-start rounded-full bg-card py-[6px] pl-[6px] pr-[15px] whitespace-nowrap text-[14px] font-semibold leading-none text-primaryText shadow-surface-xs transition-colors hover:text-accent"
+        >
+          <span className="rounded-full bg-accent px-2.5 py-[6px] text-[11px] font-bold uppercase leading-none tracking-[0.08em] text-white">
+            New
+          </span>
+          <span className="sm:hidden">Works with Claude &amp; ChatGPT</span>
+          <span className="hidden sm:inline">Use Noa from Claude or ChatGPT</span>
+          <ArrowRight className="h-4 w-4 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
 
         <h1 className="font-display text-[clamp(40px,6.2vw,68px)] leading-[1.02] text-primaryText">
           One calm app for the whole household.
@@ -49,7 +58,8 @@ export function Hero() {
 
         <p className="max-w-[520px] text-[19px] leading-[1.6] text-secondaryText">
           Calendars, tasks, shopping lists and reminders — together in one place,
-          shared with your family, and in sync even over WhatsApp.
+          shared with your family, and there whenever you message Noa on WhatsApp or
+          ask Claude or ChatGPT.
         </p>
 
         <div className="flex flex-col items-start gap-3">
