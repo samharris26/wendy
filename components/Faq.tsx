@@ -14,6 +14,10 @@ const FAQS = [
     a: "Noa is an iPhone app, with widgets for your home screen. You can also talk to Noa from any phone over WhatsApp — handy for family members without the app.",
   },
   {
+    q: "Does Noa work with ChatGPT or Claude?",
+    a: "Yes. On Single and Household, and in your free first week, you can connect Noa to Claude or ChatGPT and ask it to add events, tasks and lists, or tell you what's on. Anything it deletes, it checks with you first. See how to connect it at asknoa.app/features/ai-assistants.",
+  },
+  {
     q: "Do I need to move my calendar?",
     a: "No. Noa connects to your existing Apple and Google calendars and brings them together in one view. Nothing moves, nothing breaks.",
   },
