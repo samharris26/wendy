@@ -6,6 +6,7 @@ const FEATURES = [
   ["Tasks", "/features/tasks"],
   ["Shared lists", "/features/shared-lists"],
   ["WhatsApp assistant", "/features/whatsapp-assistant"],
+  ["Claude & ChatGPT", "/features/ai-assistants"],
 ];
 
 const COMPANY = [
