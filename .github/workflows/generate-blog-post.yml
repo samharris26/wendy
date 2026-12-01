@@ -1,13 +1,17 @@
 name: Draft blog post
 
-# Every other Tuesday, Claude drafts the next brief from scripts/topics.json
+# Every other Tuesday, Claude drafts this week's approved topic from the Noa
+# backend (when there is one), else the next brief from scripts/topics.json,
 # into a DRAFT pull request, requests a review from Sam (GitHub sends an email) and
 # sends a short email with the link. Nothing publishes until Sam merges.
 # See blog/EDITORIAL.md.
 #
 # One-off repo setup: Settings → Actions → General → "Allow GitHub Actions to
 # create and approve pull requests", plus the repo secrets NOA_BLOG_DRAFTS (Anthropic API key)
-# and RESEND_API_DRAFTS (Resend sending key).
+# and RESEND_API_DRAFTS (Resend sending key). To draft approved topics from the
+# backend, also the secret NOA_CONTENT_TOPICS_KEY (the backend's narrow
+# CONTENT_TOPICS_KEY) and the variable NOA_BACKEND_URL; without them the queue
+# is used as before.
 
 on:
   schedule:
@@ -52,13 +56,40 @@ jobs:
         if: steps.guard.outputs.run == 'true'
         run: npm ci
 
+      - name: Fetch an approved topic
+        if: steps.guard.outputs.run == 'true'
+        id: topic
+        env:
+          KEY: ${{ secrets.NOA_CONTENT_TOPICS_KEY }}
+          URL: ${{ vars.NOA_BACKEND_URL }}
+        run: |
+          # Anything but a 200 with a topic id in the body (no secret yet, 204,
+          # timeout, network failure, 5xx) falls back to the brief queue.
+          code=000
+          if [ -n "$KEY" ] && [ -n "$URL" ]; then
+            code=$(curl -s --max-time 30 -o topic.json -w '%{http_code}' -H "x-admin-key: $KEY" "$URL/api/content-topics/next?channel=blog" || echo 000)
+          fi
+          if [ "$code" = "200" ] && jq -e '.id' topic.json >/dev/null 2>&1; then
+            echo "Approved topic found."
+            echo "topic=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No approved topic (status $code): using the brief queue."
+            rm -f topic.json
+            echo "topic=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Draft the next brief
         if: steps.guard.outputs.run == 'true'
         id: draft
         env:
           ANTHROPIC_API_KEY: ${{ secrets.NOA_BLOG_DRAFTS }}
+          TOPIC: ${{ steps.topic.outputs.topic }}
         run: |
-          out=$(node scripts/generate-blog-post.js)
+          if [ "$TOPIC" = "true" ]; then
+            out=$(node scripts/generate-blog-post.js --topic-file topic.json)
+          else
+            out=$(node scripts/generate-blog-post.js)
+          fi
           if [ -z "$out" ]; then
             echo "No draft (brief queue empty)."
             echo "made=false" >> "$GITHUB_OUTPUT"
@@ -68,6 +99,7 @@ jobs:
           echo "file=$(echo "$out" | jq -r .file)" >> "$GITHUB_OUTPUT"
           echo "slug=$(echo "$out" | jq -r .slug)" >> "$GITHUB_OUTPUT"
           echo "brief=$(echo "$out" | jq -r .briefId)" >> "$GITHUB_OUTPUT"
+          echo "topic_id=$(echo "$out" | jq -r '.topicId // empty')" >> "$GITHUB_OUTPUT"
           { echo "title<<EOF"; echo "$out" | jq -r .title; echo "EOF"; } >> "$GITHUB_OUTPUT"
 
       - name: Open a draft pull request
@@ -78,25 +110,50 @@ jobs:
           TITLE: ${{ steps.draft.outputs.title }}
           SLUG: ${{ steps.draft.outputs.slug }}
           FILE: ${{ steps.draft.outputs.file }}
+          TOPIC: ${{ steps.topic.outputs.topic }}
         run: |
           branch="blog/draft-${{ steps.draft.outputs.brief }}"
           git config user.name "samharris26"
           git config user.email "99657574+samharris26@users.noreply.github.com"
           git checkout -b "$branch"
-          git add "$FILE" scripts/topics.json
+          if [ "$TOPIC" = "true" ]; then
+            git add "$FILE"
+            source="this week's approved topic"
+            footer="If it isn't worth editing, close this PR. The topic is marked used once the PR opens."
+          else
+            git add "$FILE" scripts/topics.json
+            source="the brief queue"
+            footer="If it isn't worth editing, close this PR. The brief stays marked done."
+          fi
           git commit -m "blog draft: $TITLE"
           git push -u origin "$branch"
           cat > pr-body.md <<EOF
-          A new post, drafted by Claude from the brief queue. **Nothing is published until this is merged.**
+          A new post, drafted by Claude from $source. **Nothing is published until this is merged.**
 
           **Post:** \`$FILE\`
 
           It's written to be publishable as is: no notes to fill in, no invented personal details, and only Noa features that exist. Read it through, fix anything that doesn't sound like you, and merge. Preview: \`/blog/$SLUG\`, share images at \`/blog/$SLUG/share\`.
 
-          If it isn't worth editing, close this PR. The brief stays marked done.
+          $footer
           EOF
           url=$(gh pr create --draft --base main --head "$branch" --title "Blog draft: $TITLE" --body-file pr-body.md --reviewer samharris26)
           echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Mark the topic used
+        if: steps.pr.outputs.url != '' && steps.topic.outputs.topic == 'true'
+        env:
+          KEY: ${{ secrets.NOA_CONTENT_TOPICS_KEY }}
+          URL: ${{ vars.NOA_BACKEND_URL }}
+          TOPIC_ID: ${{ steps.draft.outputs.topic_id }}
+          SLUG: ${{ steps.draft.outputs.slug }}
+        run: |
+          code=$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' -X POST \
+            -H "x-admin-key: $KEY" -H "content-type: application/json" \
+            -d "{\"channel\":\"blog\",\"ref\":\"$SLUG\"}" \
+            "$URL/api/content-topics/$TOPIC_ID/used" || echo 000)
+          case "$code" in 2??) ;; *)
+            echo "::warning::Could not mark topic $TOPIC_ID used (status $code); it may be offered again." ;;
+          esac
 
       - name: Email Sam
         if: steps.pr.outputs.url != ''

@@ -4,14 +4,18 @@
 //
 //   node scripts/generate-blog-post.js            # draft the next brief
 //   node scripts/generate-blog-post.js --dry-run  # print the prompt, call nothing
+//   node scripts/generate-blog-post.js --topic-file topic.json
+//                                                 # draft an approved backend topic instead
 //
-// Writes blog/posts/<date>-<slug>.md, marks the brief done, and prints a JSON
-// line {"file","slug","title","briefId"} for the workflow to pick up.
+// Writes blog/posts/<date>-<slug>.md, marks the brief done (queue path only; a
+// topic's used state lives in the backend), and prints a JSON line
+// {"file","slug","title","briefId"} (plus "topicId" for a topic) for the workflow.
 
 const Anthropic = require("@anthropic-ai/sdk");
 const matter = require("gray-matter");
 const fs = require("fs");
 const path = require("path");
+const { briefFromTopic } = require("./topic-brief");
 
 const ROOT = path.join(__dirname, "..");
 const POSTS_DIR = path.join(ROOT, "blog", "posts");
@@ -132,11 +136,22 @@ function slugify(s) {
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
-  const queue = JSON.parse(fs.readFileSync(TOPICS_PATH, "utf-8"));
-  const brief = queue.briefs.find((b) => b.status === "todo");
-  if (!brief) {
-    console.error("Brief queue is empty: no draft. Add briefs to scripts/topics.json.");
-    return;
+  const topicFlag = process.argv.indexOf("--topic-file");
+  let topic = null;
+  let queue = null;
+  let brief;
+  if (topicFlag !== -1) {
+    const topicPath = process.argv[topicFlag + 1];
+    if (!topicPath) throw new Error("--topic-file needs a path");
+    topic = JSON.parse(fs.readFileSync(topicPath, "utf-8"));
+    brief = briefFromTopic(topic);
+  } else {
+    queue = JSON.parse(fs.readFileSync(TOPICS_PATH, "utf-8"));
+    brief = queue.briefs.find((b) => b.status === "todo");
+    if (!brief) {
+      console.error("Brief queue is empty: no draft. Add briefs to scripts/topics.json.");
+      return;
+    }
   }
 
   const date = new Date().toISOString().slice(0, 10);
@@ -193,12 +208,14 @@ async function main() {
   if (fs.existsSync(file)) throw new Error(`${path.relative(ROOT, file)} already exists`);
   fs.writeFileSync(file, text.endsWith("\n") ? text : `${text}\n`);
 
-  brief.status = "done";
-  brief.draftedAs = slug;
-  fs.writeFileSync(TOPICS_PATH, JSON.stringify(queue, null, 2) + "\n");
+  if (queue) {
+    brief.status = "done";
+    brief.draftedAs = slug;
+    fs.writeFileSync(TOPICS_PATH, JSON.stringify(queue, null, 2) + "\n");
+  }
 
   console.error(`Drafted ${path.relative(ROOT, file)} (${response.usage.output_tokens} output tokens)`);
-  console.log(JSON.stringify({ file: path.relative(ROOT, file), slug, title: data.title, briefId: brief.id }));
+  console.log(JSON.stringify({ file: path.relative(ROOT, file), slug, title: data.title, briefId: brief.id, ...(topic && { topicId: topic.id }) }));
 }
 
 main().catch((err) => {
