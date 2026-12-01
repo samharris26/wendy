@@ -9,8 +9,9 @@ name: Draft blog post
 # One-off repo setup: Settings → Actions → General → "Allow GitHub Actions to
 # create and approve pull requests", plus the repo secrets NOA_BLOG_DRAFTS (Anthropic API key)
 # and RESEND_API_DRAFTS (Resend sending key). To draft approved topics from the
-# backend, also the secret NOA_ADMIN_KEY and the variable NOA_BACKEND_URL; without
-# them the queue is used as before.
+# backend, also the secret NOA_CONTENT_TOPICS_KEY (the backend's narrow
+# CONTENT_TOPICS_KEY) and the variable NOA_BACKEND_URL; without them the queue
+# is used as before.
 
 on:
   schedule:
@@ -59,16 +60,16 @@ jobs:
         if: steps.guard.outputs.run == 'true'
         id: topic
         env:
-          KEY: ${{ secrets.NOA_ADMIN_KEY }}
+          KEY: ${{ secrets.NOA_CONTENT_TOPICS_KEY }}
           URL: ${{ vars.NOA_BACKEND_URL }}
         run: |
-          # Anything but a 200 (no secret yet, 204, network failure, 5xx) falls
-          # back to the brief queue.
+          # Anything but a 200 with a topic id in the body (no secret yet, 204,
+          # timeout, network failure, 5xx) falls back to the brief queue.
           code=000
           if [ -n "$KEY" ] && [ -n "$URL" ]; then
-            code=$(curl -s -o topic.json -w '%{http_code}' -H "x-admin-key: $KEY" "$URL/api/content-topics/next?channel=blog" || echo 000)
+            code=$(curl -s --max-time 30 -o topic.json -w '%{http_code}' -H "x-admin-key: $KEY" "$URL/api/content-topics/next?channel=blog" || echo 000)
           fi
-          if [ "$code" = "200" ]; then
+          if [ "$code" = "200" ] && jq -e '.id' topic.json >/dev/null 2>&1; then
             echo "Approved topic found."
             echo "topic=true" >> "$GITHUB_OUTPUT"
           else
@@ -141,12 +142,12 @@ jobs:
       - name: Mark the topic used
         if: steps.pr.outputs.url != '' && steps.topic.outputs.topic == 'true'
         env:
-          KEY: ${{ secrets.NOA_ADMIN_KEY }}
+          KEY: ${{ secrets.NOA_CONTENT_TOPICS_KEY }}
           URL: ${{ vars.NOA_BACKEND_URL }}
           TOPIC_ID: ${{ steps.draft.outputs.topic_id }}
           SLUG: ${{ steps.draft.outputs.slug }}
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+          code=$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' -X POST \
             -H "x-admin-key: $KEY" -H "content-type: application/json" \
             -d "{\"channel\":\"blog\",\"ref\":\"$SLUG\"}" \
             "$URL/api/content-topics/$TOPIC_ID/used" || echo 000)

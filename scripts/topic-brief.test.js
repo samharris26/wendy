@@ -25,6 +25,12 @@ test("format is from-sam otherwise", () => {
   assert.strictEqual(briefFromTopic(topic({ why_now: "A study out this week" })).format, "from-sam");
 });
 
+test("term matches only as a whole word", () => {
+  assert.strictEqual(briefFromTopic(topic({ why_now: "Building a long-term habit" })).format, "from-sam");
+  assert.strictEqual(briefFromTopic(topic({ why_now: "Hard to determine what works" })).format, "from-sam");
+  assert.strictEqual(briefFromTopic(topic({ why_now: "the new term starts" })).format, "seasonal");
+});
+
 test("sources are URLs only", () => {
   assert.deepStrictEqual(briefFromTopic(topic()).sources, ["https://example.com/a", "https://example.com/b"]);
 });

@@ -2,7 +2,8 @@
 // scripts/generate-blog-post.js drafts from.
 
 const MONTHS = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/;
-const SEASONAL = /half-term|christmas|easter|term|holiday/i;
+// "term" as a whole word: a leading hyphen counts too, so "long-term" isn't seasonal.
+const SEASONAL = /half-term|christmas|easter|(?<![\w-])term\b|holiday/i;
 
 function briefFromTopic(topic) {
   const whyNow = topic.why_now ?? "";
