@@ -29,11 +29,14 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3.5">
+        {/* Wordmark and links share a baseline: the serif's letters sit lower in
+            its box than the sans links', so centring the boxes looks off. */}
+        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
         <Link href="/" className="font-display text-2xl leading-none text-primaryText">
           Noa
         </Link>
 
-        <nav className="ml-3 flex flex-wrap gap-x-[22px] gap-y-1">
+        <nav className="flex flex-wrap items-baseline gap-x-[22px] gap-y-1">
           {navItems.map((item) => (
             <Link
               key={item.label}
@@ -44,6 +47,7 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
+        </div>
 
         <div className="ml-auto flex items-center gap-3.5">
           <span className="hidden text-[13px] font-medium leading-none text-meta sm:block">
