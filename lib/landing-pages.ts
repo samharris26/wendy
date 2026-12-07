@@ -10,7 +10,8 @@ export type IconName =
   | "Shield"
   | "Smartphone"
   | "Clock"
-  | "Zap";
+  | "Zap"
+  | "Mic";
 
 export interface LandingPageFeature {
   iconName: IconName;
@@ -36,7 +37,10 @@ export interface LandingPageData {
   heroHeadline: string;
   heroSubheadline: string;
   heroImage: string;
-  features: [LandingPageFeature, LandingPageFeature, LandingPageFeature];
+  /** Three cards, or four when a page needs one more (they then sit four across). */
+  features:
+    | [LandingPageFeature, LandingPageFeature, LandingPageFeature]
+    | [LandingPageFeature, LandingPageFeature, LandingPageFeature, LandingPageFeature];
   contentSections: ContentSection[];
   internalLinks: InternalLink[];
 }
@@ -909,10 +913,10 @@ const featureWhatsAppAssistant: LandingPageData = {
   keyword: "WhatsApp Family Assistant",
   metaTitle: "Run your family calendar from WhatsApp | Noa",
   metaDescription:
-    "Message Noa like a person — 'swimming Thursday 5pm' — and it's on the family calendar. Tasks, shopping lists and daily briefings too. Free on iPhone.",
+    "Message or voice-note Noa on WhatsApp — 'swimming Thursday 5pm' — and it's on the family calendar. Tasks, shopping lists and daily briefings too. Free on iPhone.",
   heroHeadline: "Manage your family life from WhatsApp",
   heroSubheadline:
-    "Add calendar events, create tasks, and update shopping lists just by sending a message. Noa's WhatsApp assistant understands natural language and acts instantly.",
+    "Add calendar events, create tasks and update shopping lists by sending a message, or a voice note. Noa understands everyday language and acts instantly.",
   heroImage: "/images/calendar.png",
   features: [
     {
@@ -920,6 +924,11 @@ const featureWhatsAppAssistant: LandingPageData = {
       title: "Natural language input",
       description:
         "Type the way you normally would — \"swimming moved to 5pm Thursday\" — and Noa understands and updates your calendar.",
+    },
+    {
+      iconName: "Mic",
+      title: "Just say it",
+      description: "Hands full? Send a voice note. Noa tells you what it heard, then does it.",
     },
     {
       iconName: "Zap",
@@ -940,6 +949,7 @@ const featureWhatsAppAssistant: LandingPageData = {
       paragraphs: [
         "Opening an app, navigating menus, and filling in form fields takes time you don't have. Noa's WhatsApp assistant lets you skip all of that. Send a message like \"dentist for Lily on Thursday at 3\" and the event appears on your shared family calendar instantly. Ask \"what's happening this weekend?\" and Noa replies with your schedule.",
         "It works for tasks and lists too. \"Remind Dad to book the car service\" creates an assigned task with a reminder. \"Add bread and milk to the shopping list\" updates your shared list in real time. Everything you can do in the app, you can do from WhatsApp.",
+        "Busy hands? Send a voice note instead. \"Remind me to book the car service on Friday\" becomes a task, and Noa's reply starts with what it heard, so you know it got it right.",
       ],
     },
     {

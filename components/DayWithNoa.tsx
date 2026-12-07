@@ -9,7 +9,7 @@ const MOMENTS = [
   {
     time: "08:15",
     title: "Thought of it? It's captured.",
-    copy: "Message Noa on WhatsApp from the school run. It files things in the right list, every time.",
+    copy: "Message Noa on WhatsApp from the school run, or just send a voice note. It files things in the right list, every time.",
   },
   {
     time: "14:40",
@@ -30,6 +30,32 @@ function Bubble({ tone, children }: { tone: "out" | "in" | "confirm"; children: 
     confirm: "self-start max-w-[82%] rounded-[18px_18px_18px_6px] bg-accentTint text-accentHover font-semibold leading-[1.45]",
   }[tone];
   return <span className={`px-[15px] py-3 text-[15px] ${cls}`}>{children}</span>;
+}
+
+/** Bar heights (px) for the voice-note waveform; fixed so it renders the same every time. */
+const WAVEFORM = [6, 12, 18, 10, 22, 14, 8, 20, 16, 24, 12, 18, 9, 15, 21, 11, 7, 14, 19, 10, 6, 12];
+
+/** A sent WhatsApp voice note: play button, waveform and length. */
+function VoiceNote({ seconds }: { seconds: number }) {
+  return (
+    <span
+      className="flex items-center gap-3 self-end rounded-[18px_18px_6px_18px] bg-primaryText px-[15px] py-3 text-white"
+      role="img"
+      aria-label={`Voice note, ${seconds} seconds`}
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none fill-current" aria-hidden="true">
+        <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
+      </svg>
+      <span className="flex h-6 items-center gap-[3px]" aria-hidden="true">
+        {WAVEFORM.map((h, i) => (
+          <span key={i} className="w-[3px] rounded-full bg-white/80" style={{ height: h }} />
+        ))}
+      </span>
+      <span className="text-[13px] font-medium tabular-nums text-white/80" aria-hidden="true">
+        0:{String(seconds).padStart(2, "0")}
+      </span>
+    </span>
+  );
 }
 
 export function DayWithNoa() {
@@ -66,8 +92,8 @@ export function DayWithNoa() {
           <span className="eyebrow">WhatsApp assistant</span>
           <h2 className="font-display text-[34px] leading-[1.12] text-primaryText">No app open? No problem.</h2>
           <p className="text-[16px] leading-[1.6] text-secondaryText">
-            Message Noa like you&rsquo;d message a person. Works from any phone — even without the
-            app — and stays in sync for the whole household.
+            Type to Noa like you&rsquo;d message a person, or just hold the mic and say it. Works
+            from any phone — even without the app — and stays in sync for the whole household.
           </p>
         </div>
 
@@ -86,8 +112,11 @@ export function DayWithNoa() {
             <Bubble tone="in">
               Saturday — 10:00 Phoebe football, 14:00 garden party prep. Sunday — 11:00 family lunch.
             </Bubble>
-            <Bubble tone="out">Add sausages to the BBQ list</Bubble>
-            <Bubble tone="confirm">Added to BBQ — that&rsquo;s 8 items now.</Bubble>
+            <VoiceNote seconds={4} />
+            <Bubble tone="confirm">
+              <span className="block font-medium opacity-80">🎙️ &ldquo;Add sausages to the BBQ list&rdquo;</span>
+              <span className="mt-1.5 block">Added to BBQ — that&rsquo;s 8 items now.</span>
+            </Bubble>
           </div>
         </div>
       </Reveal>
