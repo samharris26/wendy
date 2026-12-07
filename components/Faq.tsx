@@ -11,7 +11,7 @@ const FAQS = [
   },
   {
     q: "Which devices does Noa work on?",
-    a: "Noa is an iPhone app, with widgets for your home screen. You can also talk to Noa from any phone over WhatsApp — handy for family members without the app.",
+    a: "Noa is an iPhone app, with widgets for your home screen. You can also talk to Noa from any phone over WhatsApp, by text or voice note — handy for family members without the app.",
   },
   {
     q: "Does Noa work with ChatGPT or Claude?",

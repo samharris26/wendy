@@ -19,7 +19,7 @@ const PLANS = [
     features: [
       "Unlimited tasks & lists",
       "Unlimited calendar sources",
-      "Unlimited WhatsApp & voice",
+      "Unlimited WhatsApp messages & voice notes",
       "Daily briefing",
     ],
     cta: "Get Single",

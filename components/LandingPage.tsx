@@ -15,6 +15,7 @@ import {
   Smartphone,
   Clock,
   Zap,
+  Mic,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
@@ -36,6 +37,7 @@ const iconMap: Record<IconName, React.ComponentType<{ className?: string }>> = {
   Smartphone,
   Clock,
   Zap,
+  Mic,
 };
 
 export function LandingPage({ data }: { data: LandingPageData }) {
@@ -85,7 +87,14 @@ export function LandingPage({ data }: { data: LandingPageData }) {
           </h2>
         </div>
 
-        <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+        {/* Four cards would leave one alone on a row of three, so they get narrower columns. */}
+        <div
+          className={`grid gap-5 ${
+            data.features.length === 4
+              ? "[grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]"
+              : "[grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]"
+          }`}
+        >
           {data.features.map((feature) => {
             const Icon = iconMap[feature.iconName];
             return (
